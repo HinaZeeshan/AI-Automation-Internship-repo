@@ -1,0 +1,286 @@
+{
+  "info": {
+    "_postman_id": "eb76af34-7ee8-4520-bf46-3454c9aa12bd",
+    "name": "MATalogics Lead Management API",
+    "description": "Collection for testing the n8n-based Lead Management API. Includes Create, Get All, Update, and Delete lead endpoints backed by Google Sheets.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "57220817",
+    "_collection_link": "https://go.postman.co/collection/57220817-eb76af34-7ee8-4520-bf46-3454c9aa12bd?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "POST - Create Lead",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Muhammad Ahmad\",\n  \"email\": \"ahmad@gmail.com\",\n  \"phone\": \"+923001234567\",\n  \"company\": \"MATalogics\",\n  \"interest\": \"AI Automation\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/create-lead",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "create-lead"
+          ]
+        },
+        "description": "Creates a new lead and appends it as a row in the Google Sheet."
+      },
+      "response": [
+        {
+          "name": "POST - Create Lead",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Muhammad Ahmad\",\n  \"email\": \"ahmad@gmail.com\",\n  \"phone\": \"+923001234567\",\n  \"company\": \"MATalogics\",\n  \"interest\": \"AI Automation\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/create-lead",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "create-lead"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 07 Aug 2026 21:46:54 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "0"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "CF-Ray",
+              "value": "a2797a080cd0e5fe-IAD"
+            },
+            {
+              "key": "CF-Cache-Status",
+              "value": "DYNAMIC"
+            },
+            {
+              "key": "Server",
+              "value": "cloudflare"
+            },
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=15552000; includeSubDomains"
+            },
+            {
+              "key": "Vary",
+              "value": "Accept-Encoding, Accept-Encoding"
+            },
+            {
+              "key": "referrer-policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "x-content-type-options",
+              "value": "nosniff"
+            },
+            {
+              "key": "x-frame-options",
+              "value": "SAMEORIGIN"
+            },
+            {
+              "key": "Report-To",
+              "value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=IEqprVANtk6MCiLreCEPUIH%2FFdRmaDLoKcS7fuy1ZiS7gpb4QOADDxVm3e%2BCFwfVEkqghdfM%2Btd%2BTYZK5msWxE2eop%2BiFX6vOFyjXWxw1wnS3zlezpc2HwBVn4U7X%2B1o3BZLPddJ4w%3D%3D\"}]}"
+            },
+            {
+              "key": "Nel",
+              "value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+            }
+          ],
+          "cookie": [],
+          "body": null
+        }
+      ]
+    },
+    {
+      "name": "GET - Get All Leads",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/get-leads",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "get-leads"
+          ]
+        },
+        "description": "Retrieves all leads currently stored in the Google Sheet."
+      },
+      "response": []
+    },
+    {
+      "name": "PUT - Update Lead",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ahmad@gmail.com\",\n  \"phone\": \"+923111111111\",\n  \"company\": \"MATalogics Pvt Ltd\",\n  \"interest\": \"AI Agents\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/update-lead",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "update-lead"
+          ]
+        },
+        "description": "Finds the lead by email and updates phone, company, and interest."
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE - Delete Lead",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ahmad@gmail.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/delete-lead",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "delete-lead"
+          ]
+        },
+        "description": "Finds the lead by email and deletes that row from the Google Sheet."
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{api_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://hina446.app.n8n.cloud/webhook"
+    },
+    {
+      "key": "api_token",
+      "value": "MATalogics2026"
+    }
+  ]
+}
