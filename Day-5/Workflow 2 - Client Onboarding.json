@@ -1,0 +1,225 @@
+{
+  "name": "Workflow 2 - Client Onboarding",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "databasePage",
+        "operation": "getAll",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "3b8cbe9d-3c2e-80d0-bd2b-000b8dbb9e4c",
+          "mode": "list",
+          "cachedResultName": "METAlogics Internship",
+          "cachedResultUrl": "https://app.notion.com/p/3b8cbe9d3c2e80d594affb24b3ac85e6"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        0,
+        -144
+      ],
+      "id": "7f8b832d-a871-412c-8a4f-1abeb8fc2371",
+      "name": "Get many database pages",
+      "credentials": {
+        "notionOAuth2Api": {
+          "id": "c9fSuxrdafPG2bor",
+          "name": "Notion account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "oAuth2",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "3b8cbe9d-3c2e-80d0-bd2b-000b8dbb9e4c",
+          "mode": "list",
+          "cachedResultName": "METAlogics Internship",
+          "cachedResultUrl": "https://app.notion.com/p/3b8cbe9d3c2e80d594affb24b3ac85e6"
+        }
+      },
+      "type": "n8n-nodes-base.notionTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        352,
+        -112
+      ],
+      "id": "cb64f120-1f2f-4e4d-bd5e-c315d8138d34",
+      "name": "Notion Trigger",
+      "credentials": {
+        "notionOAuth2Api": {
+          "id": "c9fSuxrdafPG2bor",
+          "name": "Notion account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "channel",
+        "channelId": "={{ $json['Client Name'].toLowerCase().replace(/ /g, '-') }}"
+      },
+      "id": "db6340f9-2cd6-4389-8e6c-6b24b0f46fb4",
+      "name": "Create Slack Channel",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        80
+      ],
+      "webhookId": "c631129b-8b94-481c-b9f4-7a6bf0813e4c",
+      "credentials": {
+        "slackApi": {
+          "id": "h8GkDYlYBOBWcMcD",
+          "name": "Slack account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "text": "={{ $('Notion Trigger1').item.json['Client Name'] }}",
+        "otherOptions": {}
+      },
+      "id": "9ffcc22c-9fac-4a8f-94cc-c6b3fa390328",
+      "name": "Notify Team",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        80
+      ],
+      "webhookId": "0b2a198e-0576-428c-b3e8-be534c3ade25",
+      "credentials": {
+        "slackApi": {
+          "id": "h8GkDYlYBOBWcMcD",
+          "name": "Slack account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "oAuth2",
+        "databaseId": {
+          "__rl": true,
+          "value": "3b9cbe9d-3c2e-803e-a2b1-e070d2284383",
+          "mode": "list",
+          "cachedResultName": "Clients",
+          "cachedResultUrl": "https://app.notion.com/p/3b9cbe9d3c2e803ea2b1e070d2284383"
+        }
+      },
+      "id": "77c8d6a1-8bb9-4488-8670-cdb80582b1f3",
+      "name": "Notion Trigger1",
+      "type": "n8n-nodes-base.notionTrigger",
+      "typeVersion": 1,
+      "position": [
+        272,
+        80
+      ],
+      "credentials": {
+        "notionOAuth2Api": {
+          "id": "c9fSuxrdafPG2bor",
+          "name": "Notion account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#client-updates",
+          "mode": "name"
+        },
+        "text": "coonect to n8nbot",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        576,
+        -112
+      ],
+      "id": "74668d74-dbe3-4118-bdd9-6d57a2d7a256",
+      "name": "Send a message",
+      "webhookId": "5829c1ba-2fa1-46dd-84cb-6e7e25a42b23",
+      "credentials": {
+        "slackApi": {
+          "id": "h8GkDYlYBOBWcMcD",
+          "name": "Slack account 4"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Notion Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Slack Channel": {
+      "main": [
+        [
+          {
+            "node": "Notify Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Create Slack Channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b2a780a0-b2c9-4e88-b499-55a024bd303d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "41251d12de3d172eb05826caeab37e7bf6241cbf04c496a4df3765950a3ab47d"
+  },
+  "nodeGroups": [],
+  "id": "eu6TAmkpnEGu1sa3",
+  "tags": []
+}
