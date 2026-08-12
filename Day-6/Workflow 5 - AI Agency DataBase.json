@@ -1,0 +1,626 @@
+{
+  "name": "Workflow 5 - AI Agency DataBase",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "applAbf5kEyGUFPkh",
+          "mode": "id"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "tbl52zqxlaWlBj6WR",
+          "mode": "id"
+        },
+        "triggerField": "Created",
+        "additionalFields": {}
+      },
+      "id": "cbb74cc8-eece-4400-b7c2-5e9bd55f85ee",
+      "name": "Airtable Trigger",
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1072,
+        -112
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "MHSAnNeeFiE5wBXb",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#all-matalogics",
+          "mode": "name"
+        },
+        "text": "=New lead: {{ $json.fields['Lead Name'] }} from {{ $json.fields['Source'] }}, interested in {{ $json.fields['Interested Service'] }}",
+        "otherOptions": {}
+      },
+      "id": "836c135f-7238-4446-a9e9-b380079807d1",
+      "name": "Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        -848,
+        -112
+      ],
+      "webhookId": "503b5948-3cff-44df-abfe-171c8fb8cb10",
+      "credentials": {
+        "slackApi": {
+          "id": "h8GkDYlYBOBWcMcD",
+          "name": "Slack account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-1",
+              "name": "Formatted Client ID",
+              "type": "string",
+              "value": "=CL-{{ $json.fields['Client ID'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1931214-f082-4807-82c7-c273d64aa9f7",
+      "name": "Generate Client ID",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -128,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "applAbf5kEyGUFPkh",
+          "mode": "id"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "tblyzHWJAwZIBDuGz",
+          "mode": "id"
+        },
+        "triggerField": "Created",
+        "additionalFields": {}
+      },
+      "id": "2f552bfe-9e15-4aff-8adf-df2ddfa11a30",
+      "name": "Airtable Trigger1",
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        -32
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "MHSAnNeeFiE5wBXb",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#client-updates",
+          "mode": "name"
+        },
+        "text": "=New client onboarded: {{ $('Airtable Trigger1').item.json.fields['Name'] }} ({{ $('Airtable Trigger1').item.json.fields['Company'] }}) — Client ID: {{ $json['Formatted Client ID'] }}",
+        "otherOptions": {}
+      },
+      "id": "2ebdbfd0-3b9f-4cbf-8749-6333e361302c",
+      "name": "Slack1",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        96,
+        -32
+      ],
+      "webhookId": "fd90ef91-e3f0-46b2-bcce-757c107eec63",
+      "credentials": {
+        "slackApi": {
+          "id": "h8GkDYlYBOBWcMcD",
+          "name": "Slack account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "lead mangement\n",
+        "width": 592,
+        "color": "#5CF5C2"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1216,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "1c31dd14-ef1a-467f-9153-6dcd5fc49ed7",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Client onboarding\n",
+        "height": 192,
+        "width": 704,
+        "color": "#79ECD9"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -432,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "c13ef130-2148-41d3-aebd-59bf1b693844",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "sendTo": "hqzqureshi@gmail.com",
+        "subject": "=Project Update: {{ $json.fields['Project Name'] }}",
+        "message": "=Status changed to {{ $json.fields.Status }}",
+        "options": {}
+      },
+      "id": "9c1f3373-4fdd-4648-b796-51c5cdd75126",
+      "name": "Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -848,
+        80
+      ],
+      "webhookId": "9a701ad6-5dc8-42ae-a56e-d55a8c973f50",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NO7vIkAApTcnwgJa",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "applAbf5kEyGUFPkh",
+          "mode": "id"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "tblKnA7m9kqkAXMTj",
+          "mode": "id"
+        },
+        "triggerField": "Last Modified",
+        "additionalFields": {}
+      },
+      "id": "3dbd66d3-fbe7-414f-907c-b8ea9800c78b",
+      "name": "Airtable Trigger2",
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1072,
+        80
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "MHSAnNeeFiE5wBXb",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "project Tracking\n",
+        "width": 608,
+        "color": "#5FDD74"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1216,
+        80
+      ],
+      "typeVersion": 1,
+      "id": "8ce4c725-c717-4b23-8dcd-e2e972ec7a81",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "applAbf5kEyGUFPkh",
+          "mode": "id"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "tblND3YOlGDIycaCO",
+          "mode": "id"
+        },
+        "triggerField": "Last Modified Time",
+        "additionalFields": {}
+      },
+      "id": "144a4c62-fe0e-4a4b-b714-d86bf18a6e4a",
+      "name": "Airtable Trigger3",
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1072,
+        304
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "MHSAnNeeFiE5wBXb",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#n8n-alerts",
+          "mode": "name"
+        },
+        "text": "=Agent \"{{ $json.fields['Agent Name'] }}\" is now  {{ $json.fields['Deployment Status'] }}",
+        "otherOptions": {}
+      },
+      "id": "b0231ab9-4bf6-4567-ab17-cf23404298fc",
+      "name": "Slack2",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        -848,
+        304
+      ],
+      "webhookId": "a8691443-8068-4c41-a09a-39a1be35bfb6",
+      "credentials": {
+        "slackApi": {
+          "id": "TBWzToql4EtDFMpE",
+          "name": "Slack account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "AI Agent Monitoring",
+        "height": 192,
+        "width": 608,
+        "color": "#84C07C"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1200,
+        272
+      ],
+      "typeVersion": 1,
+      "id": "22d2bc05-4433-449c-8e5f-407abe609ce2",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "applAbf5kEyGUFPkh",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblUvXBC8VDWqqrJx",
+          "mode": "list",
+          "cachedResultName": "Interns",
+          "cachedResultUrl": "https://airtable.com/applAbf5kEyGUFPkh/tblUvXBC8VDWqqrJx"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "Intern Name": "={{ $json.fields['Intern Name'] }}",
+            "Department": "={{ $json.fields.Department }}",
+            "Task Count": "={{ $json.fields['Task Count'] }}",
+            "Performance Score": "={{ $json.fields['Performance Score'] }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Intern Name",
+              "displayName": "Intern Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Ai Automation",
+                  "value": "Ai Automation"
+                },
+                {
+                  "name": "Web Devlopment",
+                  "value": "Web Devlopment"
+                },
+                {
+                  "name": "Marketing",
+                  "value": "Marketing"
+                },
+                {
+                  "name": "",
+                  "value": ""
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Task Count",
+              "displayName": "Task Count",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Performance Score",
+              "displayName": "Performance Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Created",
+              "displayName": "Created",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Last Modified Time",
+              "displayName": "Last Modified Time",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "8bac5e7c-8e9e-4dfe-9aee-d13a442e180f",
+      "name": "Update Performance Score",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -16,
+        224
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "MHSAnNeeFiE5wBXb",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "applAbf5kEyGUFPkh",
+          "mode": "id"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "tblUvXBC8VDWqqrJx",
+          "mode": "id"
+        },
+        "triggerField": "Last Modified Time",
+        "additionalFields": {}
+      },
+      "id": "752889d2-378a-4535-8f42-aba42fec5d1b",
+      "name": "Airtable Trigger4",
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        224
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "MHSAnNeeFiE5wBXb",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Intership Tracker\n",
+        "height": 192,
+        "width": 512,
+        "color": "#5FC48B"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -336,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "35ab404d-b407-4c05-94c1-79e3c4d5a19a",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Airtable Trigger": {
+      "main": [
+        [
+          {
+            "node": "Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Client ID": {
+      "main": [
+        [
+          {
+            "node": "Slack1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Generate Client ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable Trigger2": {
+      "main": [
+        [
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable Trigger3": {
+      "main": [
+        [
+          {
+            "node": "Slack2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable Trigger4": {
+      "main": [
+        [
+          {
+            "node": "Update Performance Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "779d1740-b319-449f-91c7-bd7c5cee112e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "41251d12de3d172eb05826caeab37e7bf6241cbf04c496a4df3765950a3ab47d"
+  },
+  "nodeGroups": [],
+  "id": "I4Fi8i2tw8Euowp4",
+  "tags": []
+}
