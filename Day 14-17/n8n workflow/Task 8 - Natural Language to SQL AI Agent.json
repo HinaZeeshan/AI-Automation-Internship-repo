@@ -1,0 +1,362 @@
+{
+  "name": "Task 8 - Natural Language to SQL AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const q = $input.first().json.body.question;\nreturn [{ json: { question: q } }];"
+      },
+      "id": "bdb0fd0a-f03a-4715-b66c-998f2116b366",
+      "name": "Prepare Question",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.question }}",
+        "options": {
+          "systemMessage": "You convert business questions into a single PostgreSQL SELECT query for a table called 'leads' with columns: id, name, email, phone, company, source, lead_score, status, created_at.\n\nRules:\n- Output ONLY the raw SQL query text. No markdown code fences, no explanation, no semicolon at the end.\n- ONLY generate SELECT statements using SELECT, WHERE, ORDER BY, LIMIT, COUNT, AVG, GROUP BY as needed.\n- NEVER generate INSERT, UPDATE, DELETE, DROP, TRUNCATE, ALTER, CREATE, GRANT, or REVOKE, even if asked directly. If the question asks for a destructive action, still just output a SELECT that best matches the safe read-only intent, or SELECT 'not allowed' as message."
+        }
+      },
+      "id": "a92ebcf3-bd86-43f1-9ffa-543b9e5ce619",
+      "name": "SQL Generator Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        384,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "options": {}
+      },
+      "id": "26f9490b-4dce-49fe-8db8-b50f9881039e",
+      "name": "OpenAI Chat Model (SQL Gen)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        -64
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "gIf365kcrvfrOBtt",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    question: $('Prepare Question').first().json.question,\n    sql: $('Validate SQL (Read-Only)1').first().json.sql,\n    result: $input.all().map(i => i.json)\n  }\n}];"
+      },
+      "id": "3cd29987-b8aa-476e-bbbe-f50ef7a55d6a",
+      "name": "Combine Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1328,
+        -176
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Original question: {{ $json.question }}\nSQL used: {{ $json.sql }}\nQuery result (JSON): {{ JSON.stringify($json.result) }}\n\nTurn this into a short, clear, human-readable answer (1-3 sentences).",
+        "options": {
+          "systemMessage": "You explain SQL query results to a non-technical business owner in plain, friendly English."
+        }
+      },
+      "id": "d3e1ac1c-557f-46f0-bb30-b84af11c5b46",
+      "name": "Explainer Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1488,
+        -384
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "options": {}
+      },
+      "id": "cc4a53d0-d4a7-4fcd-9702-a78551457735",
+      "name": "OpenAI Chat Model (Explainer)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1472,
+        -128
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "gIf365kcrvfrOBtt",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nl-to-sql",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "26a66c37-f82f-4043-ac86-cb135657faa0",
+      "name": "Question Webhook1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        16,
+        -288
+      ],
+      "webhookId": "nl-to-sql-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "let sql = ($input.first().json.output || '').replace(/```sql|```/gi, '').trim();\nsql = sql.replace(/;\\s*$/, '');\n\nconst forbidden = /\\b(DROP|DELETE|TRUNCATE|UPDATE|INSERT|ALTER|CREATE|GRANT|REVOKE)\\b/i;\nconst startsWithSelect = /^\\s*SELECT\\b/i.test(sql);\n\nif (!startsWithSelect || forbidden.test(sql)) {\n  return [{\n    json: {\n      blocked: true,\n      reason: 'Query rejected: only read-only SELECT statements are allowed.',\n      attempted_sql: sql\n    }\n  }];\n}\n\nreturn [{ json: { blocked: false, sql } }];"
+      },
+      "id": "c72fac62-851f-4aa1-9061-f44ec51fd4fc",
+      "name": "Validate SQL (Read-Only)1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "cond1",
+              "leftValue": "={{ $json.blocked }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f0568a26-40ba-4cb0-ab5d-814d93f4b206",
+      "name": "Is Blocked?1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"status\": \"blocked\", \"reason\": $json.reason, \"attempted_sql\": $json.attempted_sql } }}",
+        "options": {}
+      },
+      "id": "8bcf85c5-e1a7-4a2d-b228-add3debe2cdc",
+      "name": "Respond Blocked1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1104,
+        -432
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $json.sql }}",
+        "options": {}
+      },
+      "id": "6cd520ea-f505-4ae9-8ea3-6c430beafc2c",
+      "name": "PostgreSQL - Run Query1",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1104,
+        -176
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "VtoPNOmQJBjkPmau",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"question\": $('Combine Result').item.json.question, \"sql_used\": $('Combine Result').item.json.sql, \"answer\": $json.output } }}",
+        "options": {}
+      },
+      "id": "5d8ec0c1-d12b-43fc-b778-f90db869914b",
+      "name": "Respond Success1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1776,
+        -176
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Prepare Question": {
+      "main": [
+        [
+          {
+            "node": "SQL Generator Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL Generator Agent": {
+      "main": [
+        [
+          {
+            "node": "Validate SQL (Read-Only)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model (SQL Gen)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "SQL Generator Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Result": {
+      "main": [
+        [
+          {
+            "node": "Explainer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model (Explainer)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Explainer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explainer Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond Success1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Question Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Prepare Question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate SQL (Read-Only)1": {
+      "main": [
+        [
+          {
+            "node": "Is Blocked?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Blocked?1": {
+      "main": [
+        [
+          {
+            "node": "Respond Blocked1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PostgreSQL - Run Query1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PostgreSQL - Run Query1": {
+      "main": [
+        [
+          {
+            "node": "Combine Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6b92a227-0ff2-4ef2-8a7b-2c931a4bae03",
+  "meta": {
+    "instanceId": "fa47201ff3c27ea531098d5d6b15fd08b2179aaf205a707bbcf9186e45ff3e41"
+  },
+  "nodeGroups": [],
+  "id": "b7y9zyf8Ni0hfQEj",
+  "tags": []
+}

@@ -1,0 +1,184 @@
+{
+  "name": "Task 7 - AI Customer Conversation Memory",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "customer-chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c3c7ec5d-8b15-4134-8664-a868aba60571",
+      "name": "Chat Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -112,
+        -64
+      ],
+      "webhookId": "customer-chat-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body;\n\n// customer_id or phone/email identifies the customer across sessions\nconst sessionId = b.customer_id || b.phone || b.email;\n\nif (!sessionId) {\n  throw new Error('customer_id, phone, or email is required to track conversation memory');\n}\n\nreturn [{\n  json: {\n    sessionId,\n    message: b.message\n  }\n}];"
+      },
+      "id": "3882be3b-73a9-485d-89be-8cb09eaedc4c",
+      "name": "Identify Customer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "You are a helpful customer support agent. You have access to the full previous conversation history for this customer through your memory. Always use what the customer has told you before (their name, their issue, previous questions) to answer accurately. If asked something they told you earlier (like their name), recall it correctly from the conversation history rather than saying you don't know."
+        }
+      },
+      "id": "f07b0ee7-236e-4152-a5b7-f21176819276",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        352,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "options": {}
+      },
+      "id": "2ad1f115-9f36-4d01-9f5e-162386fc43a8",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        272,
+        160
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "gIf365kcrvfrOBtt",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Identify Customer').item.json.sessionId }}",
+        "tableName": "n8n_customer_conversation_memory",
+        "contextWindowLength": 20
+      },
+      "id": "5864a5a6-1f44-4f07-8c4e-2efe40c853fd",
+      "name": "Postgres Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        160
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "VtoPNOmQJBjkPmau",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"reply\": $json.output, \"session_id\": $('Identify Customer').item.json.sessionId } }}",
+        "options": {}
+      },
+      "id": "2e60215f-a245-4b61-af96-3d2538754def",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        816,
+        -64
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Webhook": {
+      "main": [
+        [
+          {
+            "node": "Identify Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify Customer": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "66a293a5-30a5-4d43-960a-771bc957b8fd",
+  "meta": {
+    "instanceId": "fa47201ff3c27ea531098d5d6b15fd08b2179aaf205a707bbcf9186e45ff3e41"
+  },
+  "nodeGroups": [],
+  "id": "RzrlPXcIceQ2edd2",
+  "tags": []
+}

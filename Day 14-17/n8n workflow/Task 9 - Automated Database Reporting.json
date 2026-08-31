@@ -1,0 +1,254 @@
+{
+  "name": "Task 9 - Automated Database Reporting",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "19d6d533-4f1d-42e1-ba04-0dee1c0aaa67",
+      "name": "Schedule Trigger (Daily 9AM)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -192,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH overall AS (\n  SELECT\n    COUNT(*) AS total_leads,\n    COUNT(*) FILTER (WHERE status = 'New') AS new_leads,\n    COUNT(*) FILTER (WHERE status = 'Contacted') AS contacted_leads,\n    COUNT(*) FILTER (WHERE status = 'Qualified') AS qualified_leads,\n    COUNT(*) FILTER (WHERE status = 'Converted') AS converted_leads,\n    COUNT(*) FILTER (WHERE status = 'Lost') AS lost_leads,\n    ROUND(AVG(lead_score), 1) AS average_lead_score,\n    ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'Converted') / NULLIF(COUNT(*), 0), 1) AS conversion_rate\n  FROM leads\n),\ntop_source AS (\n  SELECT source, COUNT(*) AS total\n  FROM leads\n  GROUP BY source\n  ORDER BY total DESC\n  LIMIT 1\n),\ntop_leads AS (\n  SELECT json_agg(t) AS leads_json\n  FROM (\n    SELECT name, company, source, lead_score, status\n    FROM leads\n    ORDER BY lead_score DESC\n    LIMIT 5\n  ) t\n)\nSELECT\n  overall.*,\n  top_source.source AS top_source,\n  top_source.total AS top_source_count,\n  top_leads.leads_json AS top_5_leads\nFROM overall, top_source, top_leads;",
+        "options": {}
+      },
+      "id": "cf5073c3-977a-4961-a2fe-674c5c69fa34",
+      "name": "PostgreSQL - Combined Report Data",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        32
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "VtoPNOmQJBjkPmau",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "leads",
+        "limit": 5
+      },
+      "id": "da610198-d7c2-41f8-b924-e4e0cfdf2b3b",
+      "name": "Supabase - Confirm Sync",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        192,
+        384
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "VRqOsKyZ6HCyBVky",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const row = $input.first().json;\n\nreturn [{\n  json: {\n    total_leads: row.total_leads,\n    new_leads: row.new_leads,\n    contacted_leads: row.contacted_leads,\n    qualified_leads: row.qualified_leads,\n    converted_leads: row.converted_leads,\n    lost_leads: row.lost_leads,\n    average_lead_score: row.average_lead_score,\n    conversion_rate: row.conversion_rate,\n    top_source: row.top_source || 'N/A',\n    top_source_count: row.top_source_count || 0,\n    top_5_leads: row.top_5_leads || [],\n    report_date: new Date().toISOString().split('T')[0]\n  }\n}];"
+      },
+      "id": "59233c8f-60f0-4b18-9c82-1e2f6332565e",
+      "name": "Calculate Metrics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        592,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate a daily lead report from this data:\n\n{{ JSON.stringify($json, null, 2) }}\n\nWrite it as a short business summary with:\n- A \"Daily Lead Report\" heading with the date\n- Total leads, breakdown by status\n- Conversion rate\n- Top lead source\n- Top 5 leads (name, score)\n- One short \"Observation\" sentence noting an interesting pattern (e.g. which source converts best relative to volume)\n\nKeep it concise, plain text, suitable for email/Slack.",
+        "options": {
+          "systemMessage": "You are a business analyst generating a concise daily sales/lead report for a manager. Be factual, use only the numbers given, and keep the tone professional and brief."
+        }
+      },
+      "id": "5cd3e965-295d-4da0-9cb3-069e260572ea",
+      "name": "AI Agent - Generate Report",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        816,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "options": {}
+      },
+      "id": "0aac9b66-4e39-46d3-83d1-2eba44562d0a",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        416
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "gIf365kcrvfrOBtt",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "REPLACE_WITH_MANAGER_EMAIL@example.com",
+        "subject": "=Daily Lead Report - {{ $('Calculate Metrics').item.json.report_date }}",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "id": "899b367e-cf7d-4eca-a32a-73ba72dbd092",
+      "name": "Send Report - Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        144
+      ],
+      "webhookId": "5b0e391c-cca4-4a53-a6f2-4c409ca5c3d9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7ANcdTaeAPyyUYnW",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "# all-matalogics",
+          "mode": "name"
+        },
+        "text": "={{ $('AI Agent - Generate Report').item.json.output }}",
+        "otherOptions": {}
+      },
+      "id": "4b58df61-65aa-44d9-ba2a-def92a90bd69",
+      "name": "Send Report - Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1168,
+        368
+      ],
+      "webhookId": "68a0f572-069a-4d3f-a54f-6c29e1e14ae5",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "2bhRoKtqbbKVD9Bb",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger (Daily 9AM)": {
+      "main": [
+        [
+          {
+            "node": "PostgreSQL - Combined Report Data",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Supabase - Confirm Sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PostgreSQL - Combined Report Data": {
+      "main": [
+        [
+          {
+            "node": "Calculate Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Metrics": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Generate Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Generate Report",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Generate Report": {
+      "main": [
+        [
+          {
+            "node": "Send Report - Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Report - Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4b3960dc-f029-4a85-9058-98a92e4e4ea9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fa47201ff3c27ea531098d5d6b15fd08b2179aaf205a707bbcf9186e45ff3e41"
+  },
+  "nodeGroups": [],
+  "id": "KNqMMr8KYaSjhfi1",
+  "tags": []
+}
